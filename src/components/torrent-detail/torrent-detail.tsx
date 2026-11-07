@@ -60,12 +60,13 @@ const TorrentDetailPanel = (props: TorrentDetailPanelProps) => {
   );
 };
 
-function formatBytes(bytes: number | null | undefined): string {
-  if (bytes == null) return "-";
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-  return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+function formatBytes(bytes: number | string | null | undefined): string {
+  const n = typeof bytes === "string" ? Number(bytes) : bytes;
+  if (n == null) return "-";
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+  if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + " MB";
+  return (n / (1024 * 1024 * 1024)).toFixed(2) + " GB";
 }
 
 function formatEta(seconds: number): string {

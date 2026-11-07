@@ -227,7 +227,9 @@ defineMutation({
       };
     }
 
-    const mp4Key = `${key}.mp4`;
+    const dot = key.lastIndexOf(".");
+    const slash = key.lastIndexOf("/");
+    const mp4Key = dot > slash ? `${key.slice(0, dot)}.mp4` : `${key}.mp4`;
     if (await objectExists(bucket, mp4Key)) {
       return {
         url: await presignDownload(bucket, mp4Key, context),
