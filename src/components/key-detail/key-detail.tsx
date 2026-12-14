@@ -1,4 +1,4 @@
-import { Card, CardBody } from "@sun/components";
+import { Badge, Card, CardBody } from "@sun/components";
 import { formatDate } from "@sun/utils";
 import type { Translator } from "@sun/i18n";
 import type { KeyDetail } from "~/generated/graphql";
@@ -44,6 +44,19 @@ const KeyDetailPanel = (props: KeyDetailProps) => {
 
         <label>{t("detail.last-updated")}</label>
         <p className={styles.detail_value}>{formatDate(detail.lastUpdatedAt) || "-"}</p>
+
+        <label>{t("detail.tags")}</label>
+        <div className={styles.tags}>
+          {detail.tags?.length ? (
+            detail.tags.map((tag) => (
+              <Badge key={tag.id} variant="secondary">
+                {tag.name}
+              </Badge>
+            ))
+          ) : (
+            <span className={styles.detail_value}>-</span>
+          )}
+        </div>
       </CardBody>
     </Card>
   );

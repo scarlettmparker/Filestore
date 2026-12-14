@@ -148,7 +148,8 @@
       "status": "Status",
       "created": "Created",
       "last-updated": "Last Updated",
-      "no-details": "No details found."
+      "no-details": "No details found.",
+      "tags": "Tags"
     },
     "viewer": {
       "image": "Image",
@@ -215,6 +216,35 @@
       "eta": "ETA",
       "error": "Error",
       "transcoding": "Transcoding..."
+    },
+    "review": {
+      "title": "Title",
+      "write": "Write review",
+      "empty": "No reviews yet.",
+      "edit": "Edit",
+      "create-title": "Write review",
+      "edit-title": "Edit review",
+      "post-title": "Title",
+      "content": "Review",
+      "rating": "Rating",
+      "rating-max": "Rating max",
+      "listen-count": "Listen count",
+      "mood": "Mood (comma separated)",
+      "tags": "Tags (comma separated)",
+      "linked": "Linked post IDs (comma separated)",
+      "year": "Year",
+      "format": "Format",
+      "remote-objects": "Remote objects (one per line)",
+      "cover": "Cover image",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "confirm-delete": "Delete this review?",
+      "error-cover": "Could not upload cover image",
+      "error-save": "Could not save review",
+      "error-delete": "Could not delete review",
+      "error-remote-objects": "Add at least one remote object"
     }
   },
   "home": {

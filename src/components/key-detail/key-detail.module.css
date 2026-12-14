@@ -13,3 +13,10 @@
   text-align: right;
   word-break: break-all;
 }
+
+.tags {
+  display: flex;
+  gap: var(--sm);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}

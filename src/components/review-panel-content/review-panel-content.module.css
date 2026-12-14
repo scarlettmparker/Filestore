@@ -1,0 +1,44 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lg);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lg);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md);
+}
+
+.item_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md);
+}
+
+.item_title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rating {
+  margin: 0;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm);
+}
+
+.empty {
+  margin: 0;
+}

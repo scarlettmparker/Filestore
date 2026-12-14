@@ -1,0 +1,13 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lg);
+}
+
+.error {
+  margin: 0;
+}
+
+.submit {
+  margin-left: auto;
+}

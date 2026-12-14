@@ -122,6 +122,7 @@ const BucketContent = () => {
                     bucket={alias}
                     selectedKey={selectedKey}
                     torrentInfo={torrentInfo}
+                    isDirectory={selectedEntry?.isDirectory ?? false}
                     t={t}
                   />
                 </Suspense>
