@@ -8,6 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  cn,
 } from "@sun/components";
 import {
   Play,
@@ -54,20 +55,23 @@ type VideoViewerProps = {
 
 const SPEEDS = [0.5, 1, 1.5, 2];
 const SKIP_OFFSET = 10;
+const CONTROLS_HIDE_DELAY = 3000;
 
 /**
- * Formats seconds into a mm:ss or h:mm:ss string.
+ * Formats seconds using the precision needed for the total duration.
  *
  * @param seconds time in seconds.
+ * @param duration total duration in seconds.
  */
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  const h = Math.floor(m / 60);
-  if (h > 0) {
-    return `${h}:${String(m % 60).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-  return `${m}:${String(s).padStart(2, "0")}`;
+function formatTime(seconds: number, duration: number): string {
+  const value = Math.max(0, Math.floor(seconds));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const h = Math.floor(value / 3600);
+  const m = Math.floor((value % 3600) / 60);
+  const s = value % 60;
+  if (duration >= 3600) return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  if (duration >= 60) return `${pad(h * 60 + m)}:${pad(s)}`;
+  return pad(s);
 }
 
 /**
@@ -80,6 +84,10 @@ const VideoViewer = (props: VideoViewerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<HTMLTrackElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const draggingRef = useRef(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -447,6 +455,64 @@ const VideoViewer = (props: VideoViewerProps) => {
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
+  /**
+   * Schedules hiding the controls while the video is playing.
+   */
+  const resetHideTimer = useCallback(() => {
+    window.clearTimeout(hideTimerRef.current ?? undefined);
+    if (!playing) return;
+    const schedule = () => {
+      hideTimerRef.current = window.setTimeout(() => {
+        const active = document.activeElement;
+        const menuOpen = controlsRef.current?.querySelector('[data-state="open"]');
+        const keyboardFocus =
+          active instanceof HTMLElement &&
+          controlsRef.current?.contains(active) &&
+          active.matches(":focus-visible");
+        if (draggingRef.current || menuOpen || keyboardFocus) {
+          schedule();
+          return;
+        }
+        setControlsVisible(false);
+      }, CONTROLS_HIDE_DELAY);
+    };
+    schedule();
+  }, [playing]);
+
+  useEffect(() => {
+    if (!playing) {
+      window.clearTimeout(hideTimerRef.current ?? undefined);
+      setControlsVisible(true);
+      return;
+    }
+    const show = () => {
+      setControlsVisible(true);
+      resetHideTimer();
+    };
+    const release = () => {
+      draggingRef.current = false;
+      show();
+    };
+    const press = () => {
+      draggingRef.current = true;
+      show();
+    };
+    document.addEventListener("pointermove", show);
+    document.addEventListener("pointerdown", press);
+    document.addEventListener("pointerup", release);
+    document.addEventListener("pointercancel", release);
+    document.addEventListener("keydown", show);
+    resetHideTimer();
+    return () => {
+      document.removeEventListener("pointermove", show);
+      document.removeEventListener("pointerdown", press);
+      document.removeEventListener("pointerup", release);
+      document.removeEventListener("pointercancel", release);
+      document.removeEventListener("keydown", show);
+      window.clearTimeout(hideTimerRef.current ?? undefined);
+    };
+  }, [playing, resetHideTimer]);
+
   return (
     <div className={styles.page}>
       <div
@@ -479,7 +545,10 @@ const VideoViewer = (props: VideoViewerProps) => {
             />
           ) : null}
         </video>
-        <div className={styles.controls}>
+        <div
+          ref={controlsRef}
+          className={cn(styles.controls, !controlsVisible && styles.controls_hidden)}
+        >
           <div className={styles.controls_main}>
             <Button
               variant="secondary"
@@ -490,7 +559,7 @@ const VideoViewer = (props: VideoViewerProps) => {
               {playing ? <Pause width={16} height={16} /> : <Play width={16} height={16} />}
             </Button>
             <Label className={styles.time}>
-              {formatTime(currentTime)} / {formatTime(duration)}
+              {formatTime(currentTime, duration)} / {formatTime(duration, duration)}
             </Label>
             <Input
               type="range"
