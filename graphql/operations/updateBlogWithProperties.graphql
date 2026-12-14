@@ -1,0 +1,11 @@
+mutation UpdateBlogWithProperties($id: ID!, $input: BlogWithPropertiesInput!) {
+  blogMutations {
+    updateBlogWithProperties(id: $id, input: $input) {
+      message
+      post {
+        id
+        title
+      }
+    }
+  }
+}

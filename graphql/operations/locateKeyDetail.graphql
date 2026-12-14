@@ -10,6 +10,11 @@ query locateKeyDetail($bucket: String!, $keyPath: String!) {
       createdAt
       lastUpdatedAt
       archivedAt
+      tags {
+        id
+        slug
+        name
+      }
     }
   }
 }

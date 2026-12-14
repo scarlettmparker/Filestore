@@ -1,0 +1,11 @@
+mutation CreateBlogWithProperties($input: BlogWithPropertiesInput!) {
+  blogMutations {
+    createBlogWithProperties(input: $input) {
+      message
+      post {
+        id
+        title
+      }
+    }
+  }
+}

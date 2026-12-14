@@ -6,6 +6,8 @@ import { AUTH_COOKIE, getCookieValue } from "~/utils/auth";
 import {
   AddTorrentDocument,
   CancelTorrentDocument,
+  CreateBlogWithPropertiesDocument,
+  DeleteBlogPostDocument,
   DeleteFileDocument,
   DeleteKeyDocument,
   DeleteSubtitleDocument,
@@ -18,11 +20,16 @@ import {
   LocateKeyDetailDocument,
   PutKeyDocument,
   RenameKeyDocument,
+  ReviewContextDocument,
   SearchSubtitlesDocument,
   SearchTorrentsDocument,
   SubtitlesDocument,
+  UpdateBlogWithPropertiesDocument,
   type AddTorrentResponse,
   type CancelTorrentResponse,
+  type CreateBlogWithPropertiesMutation,
+  type CreateBlogWithPropertiesMutationVariables,
+  type DeleteBlogPostMutation,
   type DeleteFileResponse,
   type DeleteKeyResponse,
   type GetPresignedDownloadUrlResponse,
@@ -47,11 +54,15 @@ import {
   type LocateKeyDetailQuery,
   type PutKeyMutation,
   type RenameKeyMutation,
+  type ReviewContextQuery,
+  type ReviewContextQueryVariables,
   type SearchSubtitlesMutation,
   type SearchSubtitlesMutationVariables,
   type SearchTorrentsQuery,
   type SubtitlesQuery,
   type SubtitlesQueryVariables,
+  type UpdateBlogWithPropertiesMutation,
+  type UpdateBlogWithPropertiesMutationVariables,
 } from "~/generated/graphql";
 
 /**
@@ -594,6 +605,103 @@ defineMutation({
     const response = result.data?.filestoreMutations?.deleteSubtitle;
     if (response == null) {
       throw new MutationError(result.error ?? "Failed to delete subtitle");
+    }
+    return response;
+  },
+});
+
+/**
+ * Loads review context for a remote object.
+ */
+defineLoader({
+  pattern: "reviewContext",
+  async loader(params, context) {
+    const remoteObject = params.remoteObject as string;
+    if (!remoteObject) return { reviewContext: null };
+    const token = getCookieValue(context?.cookie, AUTH_COOKIE);
+    const result = await executeDocument<ReviewContextQuery, ReviewContextQueryVariables>(
+      ReviewContextDocument,
+      { remoteObject },
+      token,
+    );
+    return { reviewContext: result.data?.blogQueries?.reviewContext ?? null };
+  },
+});
+
+/**
+ * Loads a presigned URL for a gallery cover image.
+ */
+defineLoader({
+  pattern: "galleryImage",
+  async loader(params, context) {
+    const key = params.key as string;
+    if (!key) return { url: null };
+    const token = getCookieValue(context?.cookie, AUTH_COOKIE);
+    const result = await executeDocument<GetPresignedDownloadUrlMutation>(
+      GetPresignedDownloadUrlDocument,
+      { input: { bucket: "gallery", key } },
+      token,
+    );
+    return { url: result.data?.filestoreMutations?.getPresignedDownloadUrl?.url ?? null };
+  },
+});
+
+/**
+ * Creates a review blog post with property-set attributes.
+ */
+defineMutation({
+  path: "blog/create-review",
+  async handler(
+    body: CreateBlogWithPropertiesMutationVariables,
+    context: MutationContext,
+  ): Promise<CreateBlogWithPropertiesMutation["blogMutations"]["createBlogWithProperties"]> {
+    const result = await executeDocument<
+      CreateBlogWithPropertiesMutation,
+      CreateBlogWithPropertiesMutationVariables
+    >(CreateBlogWithPropertiesDocument, body, tokenFrom(context));
+    const response = result.data?.blogMutations?.createBlogWithProperties;
+    if (response == null) {
+      throw new MutationError(result.error ?? "Failed to create review");
+    }
+    return response;
+  },
+});
+
+/**
+ * Updates a review blog post with property-set attributes.
+ */
+defineMutation({
+  path: "blog/update-review",
+  async handler(
+    body: UpdateBlogWithPropertiesMutationVariables,
+    context: MutationContext,
+  ): Promise<UpdateBlogWithPropertiesMutation["blogMutations"]["updateBlogWithProperties"]> {
+    const result = await executeDocument<
+      UpdateBlogWithPropertiesMutation,
+      UpdateBlogWithPropertiesMutationVariables
+    >(UpdateBlogWithPropertiesDocument, body, tokenFrom(context));
+    const response = result.data?.blogMutations?.updateBlogWithProperties;
+    if (response == null) {
+      throw new MutationError(result.error ?? "Failed to update review");
+    }
+    return response;
+  },
+});
+
+/**
+ * Deletes a review blog post.
+ */
+defineMutation({
+  path: "blog/delete-review",
+  async handler(body: { id: string }, context: MutationContext) {
+    const result = await executeDocument<DeleteBlogPostMutation>(
+      DeleteBlogPostDocument,
+      { id: body.id },
+      tokenFrom(context),
+    );
+    const response = result.data?.blogMutations?.deleteBlogPost;
+    if (response == null) {
+      throw new MutationError(result.error ?? "Failed to delete review");
     }
     return response;
   },

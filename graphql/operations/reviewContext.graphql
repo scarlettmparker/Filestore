@@ -1,0 +1,65 @@
+query ReviewContext($remoteObject: String!) {
+  blogQueries {
+    reviewContext(remoteObject: $remoteObject) {
+      type {
+        id
+        name
+        description
+      }
+      schema {
+        id
+        name
+        ownerKey
+        properties
+      }
+      reviews {
+        post {
+          id
+          title
+          content
+          tags
+          remoteObject
+          language
+          parentId
+          type {
+            id
+            name
+          }
+          createdAt
+          updatedAt
+        }
+        propertySet {
+          entryName
+          values
+          schema {
+            id
+            name
+            ownerKey
+            properties
+          }
+        }
+        galleryItems {
+          id
+          title
+          imagePath
+          remoteObject
+        }
+        attachedTexts {
+          id
+          title
+          language
+          level
+          status
+        }
+        linkedPosts {
+          id
+          title
+          type {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+}
