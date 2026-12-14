@@ -41,7 +41,7 @@ export const routes: RouteObject[] = [
   {
     path: "viewer",
     element: (
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeSkeleton />}>
         <ViewerRoute />
       </Suspense>
     ),
@@ -65,7 +65,7 @@ export const routes: RouteObject[] = [
   {
     path: "/login",
     element: (
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeSkeleton />}>
         <Login />
       </Suspense>
     ),

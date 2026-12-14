@@ -57,11 +57,11 @@ const AdminUserList = ({ search, page, onSearch, onPageChange }: AdminUserListPr
             <AdminUserListItems search={search} page={page} />
           </Suspense>
         </CardBody>
-        <Suspense fallback={null}>
+        <Suspense fallback={<Skeleton style={{ width: "100%", height: "1.5rem" }} />}>
           <AdminUserListFooter search={search} page={page} />
         </Suspense>
       </Card>
-      <Suspense fallback={null}>
+      <Suspense fallback={<Skeleton style={{ width: "100%", height: "2rem" }} />}>
         <AdminUserListPagination search={search} page={page} onPageChange={onPageChange} />
       </Suspense>
     </>

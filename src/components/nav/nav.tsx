@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "@sun/i18n";
-import { Button } from "@sun/components";
+import { Button, Skeleton } from "@sun/components";
 import { RoleCheck } from "@sun/ssr/react";
 import { Cog6ToothOutline } from "preact-heroicons";
 import styles from "./nav.module.css";
@@ -29,7 +29,7 @@ const Nav = () => {
           {t("buckets")}
         </Button>
       </Link>
-      <Suspense fallback={null}>
+      <Suspense fallback={<Skeleton style={{ width: "36px", height: "36px" }} />}>
         <RoleCheck roles={["Admin"]}>
           <Link to="/admin" className={styles.link}>
             <Button variant="secondary" className={styles.button} title={t("admin")}>

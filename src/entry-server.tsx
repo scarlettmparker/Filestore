@@ -3,6 +3,7 @@ import { StaticRouter } from "react-router-dom/server";
 import { Router, routes } from "./router";
 import Layout from "./components/layout";
 import NotFound from "./routes/not-found";
+import HomeSkeleton from "./components/home-skeleton";
 import { matchRoutes } from "react-router-dom";
 import { createRenderer } from "@sun/ssr/renderer";
 import { autoDiscoverRegistrations } from "@sun/ssr/server";
@@ -54,7 +55,7 @@ export async function render(options: {
     <React.StrictMode>
       <StaticRouter location={options.url}>
         <Layout>
-          <Suspense fallback={null}>
+          <Suspense fallback={<HomeSkeleton />}>
             <Router />
           </Suspense>
         </Layout>

@@ -5,6 +5,7 @@ import i18n from "i18next";
 import { Suspense } from "react";
 
 import Layout from "./components/layout";
+import HomeSkeleton from "./components/home-skeleton";
 import { setI18n } from "@sun/i18n";
 import { initClientBootstrap, preloadLazyComponents } from "@sun/ssr";
 import "./utils/configure-framework";
@@ -18,7 +19,7 @@ initClientBootstrap({ i18n, preload: preloadLazyComponents })
       document.getElementById("app") as HTMLElement,
       <BrowserRouter>
         <Layout>
-          <Suspense fallback={null}>
+          <Suspense fallback={<HomeSkeleton />}>
             <Router />
           </Suspense>
         </Layout>

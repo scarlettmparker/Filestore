@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { useTranslation } from "@sun/i18n";
-import { Card, CardBody, CardHeader, CardTitle, Button } from "@sun/components";
+import { Card, CardBody, CardHeader, CardTitle, Button, Skeleton } from "@sun/components";
 import { PlusOutline } from "preact-heroicons";
 import IpListItems from "~/components/admin/ip-list-items";
 import IpListFooter from "~/components/admin/ip-list-footer";
@@ -51,11 +51,11 @@ const IpList = (props: IpListProps) => {
           </CardTitle>
         </CardHeader>
         <CardBody>
-          <Suspense fallback={null}>
+          <Suspense fallback={<Skeleton style={{ width: "100%", height: "20rem" }} />}>
             <IpListItems entries={entries} onEdit={onEdit} onDelete={onDelete} />
           </Suspense>
         </CardBody>
-        <Suspense fallback={null}>
+        <Suspense fallback={<Skeleton style={{ width: "100%", height: "1.5rem" }} />}>
           <IpListFooter />
         </Suspense>
       </Card>
