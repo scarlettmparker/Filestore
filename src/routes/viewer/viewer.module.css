@@ -1,7 +1,3 @@
-.message {
-  padding: var(--lg);
-}
-
 .prepare {
   display: flex;
   flex-direction: column;
