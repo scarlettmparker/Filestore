@@ -119,8 +119,7 @@ const BucketContent = () => {
               {selectedKey ? (
                 <Suspense fallback={<KeyDetailSkeleton />}>
                   <DetailPanel
-                    pattern={pattern}
-                    pageParams={pageParams}
+                    bucket={alias}
                     selectedKey={selectedKey}
                     torrentInfo={torrentInfo}
                     t={t}

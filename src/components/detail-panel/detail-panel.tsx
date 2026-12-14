@@ -7,13 +7,9 @@ import type { Translator } from "@sun/i18n";
 
 type DetailPanelProps = {
   /**
-   * Route pattern for cache key generation.
+   * Bucket holding the selected key.
    */
-  pattern: string;
-  /**
-   * Page parameters for cache key generation.
-   */
-  pageParams: Record<string, unknown>;
+  bucket: string;
   /**
    * Currently selected key path, or null.
    */
@@ -34,7 +30,7 @@ type DetailPanelProps = {
  * from getPageData is caught at the correct boundary level.
  */
 const DetailPanel = (props: DetailPanelProps) => {
-  const { pattern, pageParams, selectedKey, t, torrentInfo } = props;
+  const { bucket, selectedKey, t, torrentInfo } = props;
 
   if (selectedKey && torrentInfo) {
     return <TorrentDetailPanel torrent={torrentInfo} t={t} />;
@@ -42,8 +38,8 @@ const DetailPanel = (props: DetailPanelProps) => {
 
   const { data: detail } = usePageData<LocateKeyDetailQuery["filestoreQueries"]["locate"]>(
     "detail",
-    pattern,
-    { ...pageParams, selected: selectedKey },
+    "keyDetail",
+    { bucket, keyPath: selectedKey },
   );
 
   const hasDetail = detail && (detail as Record<string, unknown>).__typename !== "Placeholder";

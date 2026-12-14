@@ -441,53 +441,21 @@ defineLoader({
 });
 
 /**
- * Fetches key list and optional key detail for bucket views.
- */
-async function fetchBucketData(
-  alias: string,
-  path: string,
-  selected?: string | null,
-  token?: string,
-): Promise<Record<string, unknown> | null> {
-  const result = await executeDocument<ListKeysQuery>(
-    ListKeysDocument,
-    { bucket: alias, prefix: path || undefined },
-    token,
-  );
-  const keys = result.data?.filestoreQueries?.listKeys;
-  if (!keys) return null;
-
-  const data: Record<string, unknown> = {
-    keys,
-    detail: { __typename: "Placeholder", key: selected },
-  };
-
-  if (selected) {
-    const detailResult = await executeDocument<LocateKeyDetailQuery>(
-      LocateKeyDetailDocument,
-      { bucket: alias, keyPath: selected },
-      token,
-    );
-    const detail = detailResult.data?.filestoreQueries?.locate;
-    if (detail) {
-      data.detail = detail;
-    }
-  }
-
-  return data;
-}
-
-/**
  * Loads key list for a bucket root (no folder path).
  */
 defineLoader({
   pattern: "bucket/:alias",
   async loader(params, context) {
     const alias = params.alias as string;
-    const selected = params.selected as string | null;
     const token = getCookieValue(context?.cookie, AUTH_COOKIE);
     if (!alias) return null;
-    return fetchBucketData(alias, "", selected, token);
+    const result = await executeDocument<ListKeysQuery>(
+      ListKeysDocument,
+      { bucket: alias, prefix: undefined },
+      token,
+    );
+    const keys = result.data?.filestoreQueries?.listKeys;
+    return keys ? { keys } : null;
   },
 });
 
@@ -499,10 +467,37 @@ defineLoader({
   async loader(params, context) {
     const alias = params.alias as string;
     const path = params.path as string;
-    const selected = params.selected as string | null;
     const token = getCookieValue(context?.cookie, AUTH_COOKIE);
     if (!alias || !path) return null;
-    return fetchBucketData(alias, path, selected, token);
+    const result = await executeDocument<ListKeysQuery>(
+      ListKeysDocument,
+      { bucket: alias, prefix: path || undefined },
+      token,
+    );
+    const keys = result.data?.filestoreQueries?.listKeys;
+    return keys ? { keys } : null;
+  },
+});
+
+/**
+ * Loads key detail for a selected key.
+ */
+defineLoader({
+  pattern: "keyDetail",
+  async loader(params, context) {
+    const bucket = params.bucket as string;
+    const keyPath = params.keyPath as string;
+    if (!bucket || !keyPath) {
+      return { detail: { __typename: "Placeholder", key: keyPath } };
+    }
+    const token = getCookieValue(context?.cookie, AUTH_COOKIE);
+    const result = await executeDocument<LocateKeyDetailQuery>(
+      LocateKeyDetailDocument,
+      { bucket, keyPath },
+      token,
+    );
+    const detail = result.data?.filestoreQueries?.locate;
+    return { detail: detail ?? { __typename: "Placeholder", key: keyPath } };
   },
 });
 
