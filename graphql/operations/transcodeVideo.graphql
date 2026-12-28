@@ -1,0 +1,12 @@
+mutation transcodeVideo($input: BucketKeyInput!) {
+  filestoreMutations {
+    transcodeVideo(input: $input) {
+      bucket
+      key
+      mp4Key
+      status
+      progress
+      error
+    }
+  }
+}

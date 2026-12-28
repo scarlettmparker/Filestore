@@ -5,3 +5,32 @@
   gap: var(--md);
   padding: var(--xl);
 }
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--md);
+  width: 100%;
+  max-width: 360px;
+}
+
+.progress_track {
+  flex: 1;
+  height: 4px;
+  background: var(--secondary);
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+}
+
+.progress_fill {
+  height: 100%;
+  background: var(--primary);
+}
+
+.progress_value {
+  min-width: 3ch;
+  text-align: right;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}

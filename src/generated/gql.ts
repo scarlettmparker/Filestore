@@ -47,6 +47,8 @@ type Documents = {
     "query subtitles($bucket: String!, $keyPath: String!) {\n  filestoreQueries {\n    subtitles(bucket: $bucket, keyPath: $keyPath) {\n      id\n      bucket\n      keyPath\n      subtitleKey\n      language\n      source\n      openSubtitlesFileId\n      createdAt\n      lastUpdatedAt\n    }\n  }\n}": typeof types.SubtitlesDocument,
     "query tailscaleDevice($id: ID!) {\n  gaiaQueries {\n    tailscaleDevice(id: $id) {\n      id\n      headscaleId\n      name\n      ipv4\n      status\n      online\n      expiredAt\n      lastSeen\n      createdAt\n      updatedAt\n    }\n  }\n}": typeof types.TailscaleDeviceDocument,
     "query tailscaleDevices {\n  gaiaQueries {\n    tailscaleDevices {\n      id\n      headscaleId\n      name\n      ipv4\n      status\n      online\n      expiredAt\n      lastSeen\n      createdAt\n      updatedAt\n    }\n  }\n}": typeof types.TailscaleDevicesDocument,
+    "query transcodeStatus($bucket: String!, $key: String!) {\n  filestoreQueries {\n    transcodeStatus(bucket: $bucket, key: $key) {\n      bucket\n      key\n      mp4Key\n      status\n      progress\n      error\n    }\n  }\n}": typeof types.TranscodeStatusDocument,
+    "mutation transcodeVideo($input: BucketKeyInput!) {\n  filestoreMutations {\n    transcodeVideo(input: $input) {\n      bucket\n      key\n      mp4Key\n      status\n      progress\n      error\n    }\n  }\n}": typeof types.TranscodeVideoDocument,
     "mutation UpdateBlogWithProperties($id: ID!, $input: BlogWithPropertiesInput!) {\n  blogMutations {\n    updateBlogWithProperties(id: $id, input: $input) {\n      message\n      post {\n        id\n        title\n      }\n    }\n  }\n}": typeof types.UpdateBlogWithPropertiesDocument,
 };
 const documents: Documents = {
@@ -83,6 +85,8 @@ const documents: Documents = {
     "query subtitles($bucket: String!, $keyPath: String!) {\n  filestoreQueries {\n    subtitles(bucket: $bucket, keyPath: $keyPath) {\n      id\n      bucket\n      keyPath\n      subtitleKey\n      language\n      source\n      openSubtitlesFileId\n      createdAt\n      lastUpdatedAt\n    }\n  }\n}": types.SubtitlesDocument,
     "query tailscaleDevice($id: ID!) {\n  gaiaQueries {\n    tailscaleDevice(id: $id) {\n      id\n      headscaleId\n      name\n      ipv4\n      status\n      online\n      expiredAt\n      lastSeen\n      createdAt\n      updatedAt\n    }\n  }\n}": types.TailscaleDeviceDocument,
     "query tailscaleDevices {\n  gaiaQueries {\n    tailscaleDevices {\n      id\n      headscaleId\n      name\n      ipv4\n      status\n      online\n      expiredAt\n      lastSeen\n      createdAt\n      updatedAt\n    }\n  }\n}": types.TailscaleDevicesDocument,
+    "query transcodeStatus($bucket: String!, $key: String!) {\n  filestoreQueries {\n    transcodeStatus(bucket: $bucket, key: $key) {\n      bucket\n      key\n      mp4Key\n      status\n      progress\n      error\n    }\n  }\n}": types.TranscodeStatusDocument,
+    "mutation transcodeVideo($input: BucketKeyInput!) {\n  filestoreMutations {\n    transcodeVideo(input: $input) {\n      bucket\n      key\n      mp4Key\n      status\n      progress\n      error\n    }\n  }\n}": types.TranscodeVideoDocument,
     "mutation UpdateBlogWithProperties($id: ID!, $input: BlogWithPropertiesInput!) {\n  blogMutations {\n    updateBlogWithProperties(id: $id, input: $input) {\n      message\n      post {\n        id\n        title\n      }\n    }\n  }\n}": types.UpdateBlogWithPropertiesDocument,
 };
 
@@ -232,6 +236,14 @@ export function graphql(source: "query tailscaleDevice($id: ID!) {\n  gaiaQuerie
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "query tailscaleDevices {\n  gaiaQueries {\n    tailscaleDevices {\n      id\n      headscaleId\n      name\n      ipv4\n      status\n      online\n      expiredAt\n      lastSeen\n      createdAt\n      updatedAt\n    }\n  }\n}"): (typeof documents)["query tailscaleDevices {\n  gaiaQueries {\n    tailscaleDevices {\n      id\n      headscaleId\n      name\n      ipv4\n      status\n      online\n      expiredAt\n      lastSeen\n      createdAt\n      updatedAt\n    }\n  }\n}"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "query transcodeStatus($bucket: String!, $key: String!) {\n  filestoreQueries {\n    transcodeStatus(bucket: $bucket, key: $key) {\n      bucket\n      key\n      mp4Key\n      status\n      progress\n      error\n    }\n  }\n}"): (typeof documents)["query transcodeStatus($bucket: String!, $key: String!) {\n  filestoreQueries {\n    transcodeStatus(bucket: $bucket, key: $key) {\n      bucket\n      key\n      mp4Key\n      status\n      progress\n      error\n    }\n  }\n}"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "mutation transcodeVideo($input: BucketKeyInput!) {\n  filestoreMutations {\n    transcodeVideo(input: $input) {\n      bucket\n      key\n      mp4Key\n      status\n      progress\n      error\n    }\n  }\n}"): (typeof documents)["mutation transcodeVideo($input: BucketKeyInput!) {\n  filestoreMutations {\n    transcodeVideo(input: $input) {\n      bucket\n      key\n      mp4Key\n      status\n      progress\n      error\n    }\n  }\n}"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

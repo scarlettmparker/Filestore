@@ -1182,6 +1182,9 @@ type FilestoreMutations {
 
   """ Searches OpenSubtitles for a video."""
   searchSubtitles(input: SearchSubtitlesInput!): [SubtitleSearchResult!]!
+
+  """ Queues a background transcode to MP4 for an MKV or AVI file."""
+  transcodeVideo(input: BucketKeyInput!): TranscodeJob!
 }
 
 """ Queries for filestore operations."""
@@ -1212,6 +1215,9 @@ type FilestoreQueries {
 
   """ List torrent download jobs, optionally filtered by bucket and status."""
   torrentJobs(bucket: String, status: TorrentJobStatus): [TorrentJob!]
+
+  """ Returns the latest background transcode state for a video key."""
+  transcodeStatus(bucket: String!, key: String!): TranscodeJob
 }
 
 """A single filter applied to a paginated query."""
@@ -2440,6 +2446,24 @@ type TorrentSearchResult {
   seeders: Int!
   size: String!
   sizeBytes: Long!
+}
+
+""" Snapshot of a background video transcode job."""
+type TranscodeJob {
+  bucket: String!
+  error: String
+  key: String!
+  mp4Key: String!
+  progress: Float!
+  status: TranscodeStatus!
+}
+
+""" Lifecycle state of a background video transcode job."""
+enum TranscodeStatus {
+  DONE
+  FAILED
+  QUEUED
+  RUNNING
 }
 
 type UnsuspendAccountResponse {

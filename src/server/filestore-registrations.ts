@@ -1,7 +1,7 @@
 import { defineLoader, defineMutation, MutationError, type MutationContext } from "@sun/ssr";
 import { executeDocument } from "@sun/api";
 import { tokenFrom } from "./context";
-import { objectExists, triggerTranscode } from "./backend";
+import { objectExists } from "./backend";
 import { AUTH_COOKIE, getCookieValue } from "~/utils/auth";
 import {
   AddTorrentDocument,
@@ -24,6 +24,8 @@ import {
   SearchSubtitlesDocument,
   SearchTorrentsDocument,
   SubtitlesDocument,
+  TranscodeStatusDocument,
+  TranscodeVideoDocument,
   UpdateBlogWithPropertiesDocument,
   type AddTorrentResponse,
   type CancelTorrentResponse,
@@ -61,6 +63,9 @@ import {
   type SearchTorrentsQuery,
   type SubtitlesQuery,
   type SubtitlesQueryVariables,
+  type TranscodeJob,
+  type TranscodeStatusQuery,
+  type TranscodeVideoMutation,
   type UpdateBlogWithPropertiesMutation,
   type UpdateBlogWithPropertiesMutationVariables,
 } from "~/generated/graphql";
@@ -199,10 +204,24 @@ defineMutation({
  */
 defineMutation({
   path: "filestore/upload-complete",
-  async handler(body: BucketBody & { key?: string }): Promise<{ message: string; key: string }> {
+  async handler(
+    body: BucketBody & { key?: string },
+    context: MutationContext,
+  ): Promise<{ message: string; key: string }> {
     const key = body.key ?? "";
-    if (key.endsWith(".mkv") || key.endsWith(".avi")) {
-      triggerTranscode(body.bucket, key);
+    if (/\.(mkv|avi)$/i.test(key)) {
+      try {
+        const result = await executeDocument<TranscodeVideoMutation>(
+          TranscodeVideoDocument,
+          { input: { bucket: body.bucket, key } },
+          tokenFrom(context),
+        );
+        if (result.error) {
+          console.error("Failed to start transcode:", result.error);
+        }
+      } catch (error) {
+        console.error("Failed to start transcode:", error);
+      }
     }
 
     return { message: "Uploaded successfully", key };
@@ -257,17 +276,53 @@ defineMutation({
 });
 
 /**
- * Starts a background transcode for a video key.
+ * Queues a background transcode for a video key.
  */
 defineMutation({
   path: "filestore/transcode-video",
-  async handler(body: BucketBody & { key: string }): Promise<{ message: string; key: string }> {
+  async handler(
+    body: BucketBody & { key: string },
+    context: MutationContext,
+  ): Promise<TranscodeJob> {
     const { bucket, key } = body;
     if (!bucket || !key) {
       throw new MutationError("Invalid input: bucket and key required");
     }
-    triggerTranscode(bucket, key);
-    return { message: "Transcode started", key };
+    const result = await executeDocument<TranscodeVideoMutation>(
+      TranscodeVideoDocument,
+      { input: { bucket, key } },
+      tokenFrom(context),
+    );
+    const job = result.data?.filestoreMutations?.transcodeVideo;
+    if (job == null) {
+      throw new MutationError(result.error ?? "Failed to start transcode");
+    }
+    return job;
+  },
+});
+
+/**
+ * Returns the latest background transcode state for a video key.
+ */
+defineMutation({
+  path: "filestore/transcode-status",
+  async handler(
+    body: BucketBody & { key: string },
+    context: MutationContext,
+  ): Promise<TranscodeJob | null> {
+    const { bucket, key } = body;
+    if (!bucket || !key) {
+      throw new MutationError("Invalid input: bucket and key required");
+    }
+    const result = await executeDocument<TranscodeStatusQuery>(
+      TranscodeStatusDocument,
+      { bucket, key },
+      tokenFrom(context),
+    );
+    if (result.error) {
+      throw new MutationError(result.error);
+    }
+    return result.data?.filestoreQueries?.transcodeStatus ?? null;
   },
 });
 

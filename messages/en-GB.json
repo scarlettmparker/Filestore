@@ -170,6 +170,7 @@
       "prepare-action": "Prepare for playback",
       "preparing": "Preparing video, this can take a few minutes.",
       "prepare-failed": "The video could not be prepared. Try again later.",
+      "prepare-error": "Error: {{message}}",
       "subtitles": "Subtitles",
       "subtitles-off": "Off",
       "subtitles-search": "Search",

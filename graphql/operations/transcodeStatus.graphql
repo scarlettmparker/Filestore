@@ -1,0 +1,12 @@
+query transcodeStatus($bucket: String!, $key: String!) {
+  filestoreQueries {
+    transcodeStatus(bucket: $bucket, key: $key) {
+      bucket
+      key
+      mp4Key
+      status
+      progress
+      error
+    }
+  }
+}

@@ -21,6 +21,7 @@ export function getBackendApiBase(): string {
  *
  * @param bucket bucket holding the object
  * @param key object key
+ * @returns whether the backend reports the object as present
  */
 export async function objectExists(bucket: string, key: string): Promise<boolean> {
   const url = `${getBackendApiBase()}/api/view/${encodeURIComponent(
@@ -34,19 +35,4 @@ export async function objectExists(bucket: string, key: string): Promise<boolean
   } catch {
     return false;
   }
-}
-
-/**
- * Starts a background transcode for an MKV or AVI file.
- *
- * @param bucket bucket holding the file
- * @param key key of the file to transcode
- */
-export function triggerTranscode(bucket: string, key: string): void {
-  const url = `${getBackendApiBase()}/api/transcode`;
-  fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ bucket, key }),
-  }).catch((err) => console.error("Transcode failed:", err));
 }
